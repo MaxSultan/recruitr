@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Evaluation - Evaluatr</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../partials/navbar', { currentPage: 'evaluatr' }) %>
+    
+    <div class="app-container">
+        <main id="main-content">
+            <div class="form-page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-edit"></i>
+                    Edit Match Evaluation
+                </h1>
+                <a href="/evaluatr" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Evaluations
+                </a>
+            </div>
+
+            <form id="evaluationForm" class="evaluation-form" method="POST" action="/evaluatr">
+                <input type="hidden" name="_method" value="PUT">
+                <input type="hidden" name="id" value="<%= evaluation.id %>">
+                
+                <!-- Basic Information Section -->
+                <section class="form-section">
+                    <h2 class="section-title">Basic Information</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="athleteId">Athlete <span class="required">*</span></label>
+                            <select id="athleteId" name="athleteId" required>
+                                <option value="">Select an athlete...</option>
+                                <% athletes.forEach(athlete => { %>
+                                <option value="<%= athlete.id %>" <%= evaluation.athleteId === athlete.id ? 'selected' : '' %>>
+                                    <%= athlete.firstName %> <%= athlete.lastName %> <% if (athlete.state) { %>(<%= athlete.state %>)<% } %>
+                                </option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="date">Date <span class="required">*</span></label>
+                            <input type="date" id="date" name="date" required value="<%= new Date(evaluation.date).toISOString().split('T')[0] %>">
+                        </div>
+                        <div class="form-group">
+                            <label for="opponentName">Opponent Name <span class="required">*</span></label>
+                            <input type="text" id="opponentName" name="opponentName" required value="<%= evaluation.opponentName %>" placeholder="Enter opponent name">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Physical Traits Section (20 pts) -->
+                <section class="form-section">
+                    <h2 class="section-title">Physical Traits <span class="section-points">(20 pts)</span></h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="frameAndGrowth">Frame & Growth (0-5)</label>
+                            <input type="number" id="frameAndGrowth" name="frameAndGrowth" min="0" max="5" value="<%= evaluation.frameAndGrowth || 0 %>" class="score-input" data-category="physical">
+                        </div>
+                        <div class="form-group">
+                            <label for="balanceAndHips">Balance & Hips (0-5)</label>
+                            <input type="number" id="balanceAndHips" name="balanceAndHips" min="0" max="5" value="<%= evaluation.balanceAndHips || 0 %>" class="score-input" data-category="physical">
+                        </div>
+                        <div class="form-group">
+                            <label for="athleticism">Athleticism (0-5)</label>
+                            <input type="number" id="athleticism" name="athleticism" min="0" max="5" value="<%= evaluation.athleticism || 0 %>" class="score-input" data-category="physical">
+                        </div>
+                        <div class="form-group">
+                            <label for="strengthForSize">Strength for Size (0-5)</label>
+                            <input type="number" id="strengthForSize" name="strengthForSize" min="0" max="5" value="<%= evaluation.strengthForSize || 0 %>" class="score-input" data-category="physical">
+                        </div>
+                    </div>
+                    <div class="section-score">
+                        Physical Traits Score: <span id="physicalScore">0</span> / 20
+                    </div>
+                </section>
+
+                <!-- Motor & Conditioning Section (15 pts) -->
+                <section class="form-section">
+                    <h2 class="section-title">Motor & Conditioning <span class="section-points">(15 pts)</span></h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="thirdPeriodOutput">3rd Period Output (0-5)</label>
+                            <input type="number" id="thirdPeriodOutput" name="thirdPeriodOutput" min="0" max="5" value="<%= evaluation.thirdPeriodOutput || 0 %>" class="score-input" data-category="motor">
+                        </div>
+                        <div class="form-group">
+                            <label for="recovery">Recovery (0-5)</label>
+                            <input type="number" id="recovery" name="recovery" min="0" max="5" value="<%= evaluation.recovery || 0 %>" class="score-input" data-category="motor">
+                        </div>
+                        <div class="form-group">
+                            <label for="shotVolume">Shot Volume (0-5)</label>
+                            <input type="number" id="shotVolume" name="shotVolume" min="0" max="5" value="<%= evaluation.shotVolume || 0 %>" class="score-input" data-category="motor">
+                        </div>
+                    </div>
+                    <div class="section-score">
+                        Motor & Conditioning Score: <span id="motorScore">0</span> / 15
+                    </div>
+                </section>
+
+                <!-- Technical Foundation Section (20 pts) -->
+                <section class="form-section">
+                    <h2 class="section-title">Technical Foundation <span class="section-points">(20 pts)</span></h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="stanceAndMotion">Stance & Motion (0-5)</label>
+                            <input type="number" id="stanceAndMotion" name="stanceAndMotion" min="0" max="5" value="<%= evaluation.stanceAndMotion || 0 %>" class="score-input" data-category="technical">
+                        </div>
+                        <div class="form-group">
+                            <label for="handFighting">Hand Fighting (0-5)</label>
+                            <input type="number" id="handFighting" name="handFighting" min="0" max="5" value="<%= evaluation.handFighting || 0 %>" class="score-input" data-category="technical">
+                        </div>
+                        <div class="form-group">
+                            <label for="goToSkill">Go-To Skill (0-5)</label>
+                            <input type="number" id="goToSkill" name="goToSkill" min="0" max="5" value="<%= evaluation.goToSkill || 0 %>" class="score-input" data-category="technical">
+                        </div>
+                        <div class="form-group">
+                            <label for="defense">Defense (0-5)</label>
+                            <input type="number" id="defense" name="defense" min="0" max="5" value="<%= evaluation.defense || 0 %>" class="score-input" data-category="technical">
+                        </div>
+                    </div>
+                    <div class="section-score">
+                        Technical Foundation Score: <span id="technicalScore">0</span> / 20
+                    </div>
+                </section>
+
+                <!-- Mat IQ & Adaptability Section (15 pts) -->
+                <section class="form-section">
+                    <h2 class="section-title">Mat IQ & Adaptability <span class="section-points">(15 pts)</span></h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="adjustments">Adjustments (0-5)</label>
+                            <input type="number" id="adjustments" name="adjustments" min="0" max="5" value="<%= evaluation.adjustments || 0 %>" class="score-input" data-category="matIQ">
+                        </div>
+                        <div class="form-group">
+                            <label for="situationalIQ">Situational IQ (0-5)</label>
+                            <input type="number" id="situationalIQ" name="situationalIQ" min="0" max="5" value="<%= evaluation.situationalIQ || 0 %>" class="score-input" data-category="matIQ">
+                        </div>
+                        <div class="form-group">
+                            <label for="riskManagement">Risk Management (0-5)</label>
+                            <input type="number" id="riskManagement" name="riskManagement" min="0" max="5" value="<%= evaluation.riskManagement || 0 %>" class="score-input" data-category="matIQ">
+                        </div>
+                    </div>
+                    <div class="section-score">
+                        Mat IQ & Adaptability Score: <span id="matIQScore">0</span> / 15
+                    </div>
+                </section>
+
+                <!-- Coachability & Character Section (20 pts) -->
+                <section class="form-section">
+                    <h2 class="section-title">Coachability & Character <span class="section-points">(20 pts)</span></h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="takesCoaching">Takes Coaching (0-5)</label>
+                            <input type="number" id="takesCoaching" name="takesCoaching" min="0" max="5" value="<%= evaluation.takesCoaching || 0 %>" class="score-input" data-category="coachability">
+                        </div>
+                        <div class="form-group">
+                            <label for="bodyLanguage">Body Language (0-5)</label>
+                            <input type="number" id="bodyLanguage" name="bodyLanguage" min="0" max="5" value="<%= evaluation.bodyLanguage || 0 %>" class="score-input" data-category="coachability">
+                        </div>
+                        <div class="form-group">
+                            <label for="workEthic">Work Ethic (0-5)</label>
+                            <input type="number" id="workEthic" name="workEthic" min="0" max="5" value="<%= evaluation.workEthic || 0 %>" class="score-input" data-category="coachability">
+                        </div>
+                        <div class="form-group">
+                            <label for="accountability">Accountability (0-5)</label>
+                            <input type="number" id="accountability" name="accountability" min="0" max="5" value="<%= evaluation.accountability || 0 %>" class="score-input" data-category="coachability">
+                        </div>
+                    </div>
+                    <div class="section-score">
+                        Coachability & Character Score: <span id="coachabilityScore">0</span> / 20
+                    </div>
+                </section>
+
+                <!-- Results Context Section (10 pts) -->
+                <section class="form-section">
+                    <h2 class="section-title">Results Context <span class="section-points">(10 pts)</span></h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="scheduleStrength">Schedule Strength (0-5)</label>
+                            <input type="number" id="scheduleStrength" name="scheduleStrength" min="0" max="5" value="<%= evaluation.scheduleStrength || 0 %>" class="score-input" data-category="results">
+                        </div>
+                        <div class="form-group">
+                            <label for="lossQuality">Loss Quality (0-5)</label>
+                            <input type="number" id="lossQuality" name="lossQuality" min="0" max="5" value="<%= evaluation.lossQuality || 0 %>" class="score-input" data-category="results">
+                        </div>
+                    </div>
+                    <div class="section-score">
+                        Results Context Score: <span id="resultsScore">0</span> / 10
+                    </div>
+                </section>
+
+                <!-- Additional Section -->
+                <section class="form-section">
+                    <h2 class="section-title">Additional</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="additionalModifiers">Additional Modifiers</label>
+                            <input type="number" id="additionalModifiers" name="additionalModifiers" value="<%= evaluation.additionalModifiers || 0 %>" class="score-input" data-category="additional">
+                            <small class="form-help">Can be positive or negative</small>
+                        </div>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="notes">Notes</label>
+                        <textarea id="notes" name="notes" rows="4" maxlength="500" placeholder="Enter evaluation notes (max 500 characters)"><%= evaluation.notes || '' %></textarea>
+                        <small class="form-help"><span id="notesCount">0</span> / 500 characters</small>
+                    </div>
+                </section>
+
+                <!-- Total Score Display -->
+                <div class="total-score-display">
+                    <div class="total-score-content">
+                        <h3>Total Score</h3>
+                        <div class="total-score-value" id="totalScore">0</div>
+                        <div class="total-score-recommendation" id="recommendation"></div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <a href="/evaluatr" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Update Evaluation
+                    </button>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script src="/js/evaluation-form.js"></script>
+</body>
+</html>
+

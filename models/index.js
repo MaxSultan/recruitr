@@ -1,6 +1,7 @@
 const sequelize = require('../config/sequelize');
 const Athlete = require('./Athlete');
 const Season = require('./Season');
+const MatchEvaluation = require('./MatchEvaluation');
 
 // Define associations
 Athlete.hasMany(Season, {
@@ -13,11 +14,22 @@ Season.belongsTo(Athlete, {
   as: 'athlete',
 });
 
+Athlete.hasMany(MatchEvaluation, {
+  foreignKey: 'athleteId',
+  as: 'matchEvaluations',
+});
+
+MatchEvaluation.belongsTo(Athlete, {
+  foreignKey: 'athleteId',
+  as: 'athlete',
+});
+
 // Export models and sequelize instance
 module.exports = {
   sequelize,
   Athlete,
   Season,
+  MatchEvaluation,
 };
 
 // Function to sync database (create tables)

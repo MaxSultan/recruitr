@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Evaluation - Evaluatr</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../partials/navbar', { currentPage: 'evaluatr' }) %>
+    
+    <div class="app-container">
+        <main id="main-content">
+            <div class="form-page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-eye"></i>
+                    Match Evaluation Details
+                </h1>
+                <div class="page-actions">
+                    <a href="/evaluatr/<%= evaluation.id %>/edit" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <a href="/evaluatr" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Evaluations
+                    </a>
+                </div>
+            </div>
+
+            <div class="evaluation-view">
+                <!-- Basic Information Section -->
+                <section class="view-section">
+                    <h2 class="section-title">Basic Information</h2>
+                    <div class="view-row">
+                        <div class="view-group">
+                            <label>Athlete:</label>
+                            <div class="view-value">
+                                <% if (evaluation.athlete) { %>
+                                    <%= evaluation.athlete.firstName %> <%= evaluation.athlete.lastName %>
+                                    <% if (evaluation.athlete.state) { %>
+                                        (<%= evaluation.athlete.state %>)
+                                    <% } %>
+                                <% } else { %>
+                                    Unknown
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="view-group">
+                            <label>Date:</label>
+                            <div class="view-value"><%= new Date(evaluation.date).toLocaleDateString() %></div>
+                        </div>
+                        <div class="view-group">
+                            <label>Opponent:</label>
+                            <div class="view-value"><%= evaluation.opponentName %></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Physical Traits Section (20 pts) -->
+                <section class="view-section">
+                    <h2 class="section-title">Physical Traits <span class="section-points">(20 pts)</span></h2>
+                    <div class="view-row">
+                        <div class="view-group">
+                            <label>Frame & Growth:</label>
+                            <div class="view-value score-value"><%= evaluation.frameAndGrowth || 0 %> / 5</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Balance & Hips:</label>
+                            <div class="view-value score-value"><%= evaluation.balanceAndHips || 0 %> / 5</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Athleticism:</label>
+                            <div class="view-value score-value"><%= evaluation.athleticism || 0 %> / 5</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Strength for Size:</label>
+                            <div class="view-value score-value"><%= evaluation.strengthForSize || 0 %> / 5</div>
+                        </div>
+                    </div>
+                    <div class="section-score">
+                        Physical Traits Score: <span><%= (evaluation.frameAndGrowth || 0) + (evaluation.balanceAndHips || 0) + (evaluation.athleticism || 0) + (evaluation.strengthForSize || 0) %></span> / 20
+                    </div>
+                </section>
+
+                <!-- Motor & Conditioning Section (15 pts) -->
+                <section class="view-section">
+                    <h2 class="section-title">Motor & Conditioning <span class="section-points">(15 pts)</span></h2>
+                    <div class="view-row">
+                        <div class="view-group">
+                            <label>3rd Period Output:</label>
+                            <div class="view-value score-value"><%= evaluation.thirdPeriodOutput || 0 %> / 5</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Recovery:</label>
+                            <div class="view-value score-value"><%= evaluation.recovery || 0 %> / 5</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Shot Volume:</label>
+                            <div class="view-value score-value"><%= evaluation.shotVolume || 0 %> / 5</div>
+                        </div>
+                    </div>
+                    <div class="section-score">
+                        Motor & Conditioning Score: <span><%= (evaluation.thirdPeriodOutput || 0) + (evaluation.recovery || 0) + (evaluation.shotVolume || 0) %></span> / 15
+                    </div>
+                </section>
+
+                <!-- Technical Foundation Section (20 pts) -->
+                <section class="view-section">
+                    <h2 class="section-title">Technical Foundation <span class="section-points">(20 pts)</span></h2>
+                    <div class="view-row">
+                        <div class="view-group">
+                            <label>Stance & Motion:</label>
+                            <div class="view-value score-value"><%= evaluation.stanceAndMotion || 0 %> / 5</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Hand Fighting:</label>
+                            <div class="view-value score-value"><%= evaluation.handFighting || 0 %> / 5</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Go-To Skill:</label>
+                            <div class="view-value score-value"><%= evaluation.goToSkill || 0 %> / 5</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Defense:</label>
+                            <div class="view-value score-value"><%= evaluation.defense || 0 %> / 5</div>
+                        </div>
+                    </div>
+                    <div class="section-score">
+                        Technical Foundation Score: <span><%= (evaluation.stanceAndMotion || 0) + (evaluation.handFighting || 0) + (evaluation.goToSkill || 0) + (evaluation.defense || 0) %></span> / 20
+                    </div>
+                </section>
+
+                <!-- Mat IQ & Adaptability Section (15 pts) -->
+                <section class="view-section">
+                    <h2 class="section-title">Mat IQ & Adaptability <span class="section-points">(15 pts)</span></h2>
+                    <div class="view-row">
+                        <div class="view-group">
+                            <label>Adjustments:</label>
+                            <div class="view-value score-value"><%= evaluation.adjustments || 0 %> / 5</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Situational IQ:</label>
+                            <div class="view-value score-value"><%= evaluation.situationalIQ || 0 %> / 5</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Risk Management:</label>
+                            <div class="view-value score-value"><%= evaluation.riskManagement || 0 %> / 5</div>
+                        </div>
+                    </div>
+                    <div class="section-score">
+                        Mat IQ & Adaptability Score: <span><%= (evaluation.adjustments || 0) + (evaluation.situationalIQ || 0) + (evaluation.riskManagement || 0) %></span> / 15
+                    </div>
+                </section>
+
+                <!-- Coachability & Character Section (20 pts) -->
+                <section class="view-section">
+                    <h2 class="section-title">Coachability & Character <span class="section-points">(20 pts)</span></h2>
+                    <div class="view-row">
+                        <div class="view-group">
+                            <label>Takes Coaching:</label>
+                            <div class="view-value score-value"><%= evaluation.takesCoaching || 0 %> / 5</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Body Language:</label>
+                            <div class="view-value score-value"><%= evaluation.bodyLanguage || 0 %> / 5</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Work Ethic:</label>
+                            <div class="view-value score-value"><%= evaluation.workEthic || 0 %> / 5</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Accountability:</label>
+                            <div class="view-value score-value"><%= evaluation.accountability || 0 %> / 5</div>
+                        </div>
+                    </div>
+                    <div class="section-score">
+                        Coachability & Character Score: <span><%= (evaluation.takesCoaching || 0) + (evaluation.bodyLanguage || 0) + (evaluation.workEthic || 0) + (evaluation.accountability || 0) %></span> / 20
+                    </div>
+                </section>
+
+                <!-- Results Context Section (10 pts) -->
+                <section class="view-section">
+                    <h2 class="section-title">Results Context <span class="section-points">(10 pts)</span></h2>
+                    <div class="view-row">
+                        <div class="view-group">
+                            <label>Schedule Strength:</label>
+                            <div class="view-value score-value"><%= evaluation.scheduleStrength || 0 %> / 5</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Loss Quality:</label>
+                            <div class="view-value score-value"><%= evaluation.lossQuality || 0 %> / 5</div>
+                        </div>
+                    </div>
+                    <div class="section-score">
+                        Results Context Score: <span><%= (evaluation.scheduleStrength || 0) + (evaluation.lossQuality || 0) %></span> / 10
+                    </div>
+                </section>
+
+                <!-- Additional Information -->
+                <section class="view-section">
+                    <h2 class="section-title">Additional Information</h2>
+                    <div class="view-row">
+                        <div class="view-group full-width">
+                            <label>Notes:</label>
+                            <div class="view-value notes-value"><%= evaluation.notes || 'No notes provided' %></div>
+                        </div>
+                    </div>
+                    <div class="view-row">
+                        <div class="view-group">
+                            <label>Additional Modifiers:</label>
+                            <div class="view-value"><%= evaluation.additionalModifiers || 0 %></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Total Score Display -->
+                <div class="total-score-display">
+                    <div class="total-score-content">
+                        <h3>Total Score</h3>
+                        <div class="total-score-value"><%= evaluation.totalScore || 0 %></div>
+                        <div class="total-score-recommendation">
+                            <% 
+                            const score = evaluation.totalScore || 0;
+                            let recommendation = '';
+                            if (score >= 85) {
+                                recommendation = 'Elite - Strong recruiting target';
+                            } else if (score >= 70) {
+                                recommendation = 'Strong - Good recruiting candidate';
+                            } else if (score >= 55) {
+                                recommendation = 'Developmental - Potential with coaching';
+                            } else {
+                                recommendation = 'Pass - Consider for walk-on or development';
+                            }
+                            %>
+                            <%= recommendation %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

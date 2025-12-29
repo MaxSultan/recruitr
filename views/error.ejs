@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - Recruitr</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <%- include('partials/navbar', { currentPage: 'evaluatr' }) %>
+    
+    <div class="app-container">
+        <main id="main-content">
+            <div class="error-page">
+                <div class="error-content">
+                    <i class="fas fa-exclamation-triangle error-icon"></i>
+                    <h1>Error</h1>
+                    <p class="error-message"><%= typeof error !== 'undefined' ? error : 'An error occurred' %></p>
+                    <a href="/evaluatr" class="btn btn-primary">
+                        <i class="fas fa-arrow-left"></i> Back to Evaluations
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

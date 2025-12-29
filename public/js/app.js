@@ -25,9 +25,12 @@ class AthleteApp {
     async init() {
         this.bindEvents();
         this.initializeView();
+        this.readFiltersFromURL();
         this.showLoading();
         await this.loadAthletes();
         this.populateFilters();
+        this.applyFiltersFromURL(); // Apply URL values after dropdowns are populated
+        await this.applyFiltersFromForm();
         this.renderAthletes();
         this.updateStats();
     }
@@ -43,21 +46,20 @@ class AthleteApp {
     }
 
     bindEvents() {
-        // Search
-        document.getElementById('searchInput').addEventListener('input', 
-            this.debounce((e) => this.handleSearch(e.target.value), 300));
-        document.getElementById('searchBtn').addEventListener('click', 
-            () => this.handleSearch(document.getElementById('searchInput').value));
+        // Filter form submission
+        const filterForm = document.getElementById('filterForm');
+        if (filterForm) {
+            filterForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await this.applyFiltersFromForm();
+            });
+        }
 
-        // Filters
-        document.getElementById('stateFilter').addEventListener('change', (e) => this.handleFilter('state', e.target.value));
-        document.getElementById('teamFilter').addEventListener('change', (e) => this.handleFilter('team', e.target.value));
-        document.getElementById('yearFilter').addEventListener('change', (e) => this.handleFilter('year', e.target.value));
-        document.getElementById('weightClassFilter').addEventListener('change', (e) => this.handleFilter('weightClass', e.target.value));
-        document.getElementById('divisionFilter').addEventListener('change', (e) => this.handleFilter('division', e.target.value));
-        document.getElementById('gradeFilter').addEventListener('change', (e) => this.handleFilter('grade', e.target.value));
-        document.getElementById('favoritesFilter').addEventListener('change', (e) => this.handleFilter('favorites', e.target.value));
-        document.getElementById('clearFiltersBtn').addEventListener('click', async () => await this.clearFilters());
+        // Clear filters button
+        const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+        if (clearFiltersBtn) {
+            clearFiltersBtn.addEventListener('click', async () => await this.clearFilters());
+        }
 
         // Sorting
         document.getElementById('sortBy').addEventListener('change', (e) => this.handleSort(e.target.value, this.sortOrder));
@@ -187,6 +189,7 @@ class AthleteApp {
             this.athletes = data.data || [];
             this.filteredAthletes = [...this.athletes];
             
+            this.updateStats();
             this.hideLoading();
         } catch (error) {
             console.error('Error loading athletes:', error);
@@ -205,6 +208,7 @@ class AthleteApp {
             this.athletes = data.data || [];
             this.filteredAthletes = [...this.athletes];
             
+            this.updateStats();
             this.hideLoading();
         } catch (error) {
             console.error('Error searching athletes:', error);
@@ -271,6 +275,119 @@ class AthleteApp {
 
 
 
+    readFiltersFromURL() {
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        // Read filter values from URL and store in filters object
+        this.filters.search = urlParams.get('search') || '';
+        this.filters.state = urlParams.get('state') || '';
+        this.filters.team = urlParams.get('team') || '';
+        this.filters.year = urlParams.get('year') || '';
+        this.filters.weightClass = urlParams.get('weightClass') || '';
+        this.filters.division = urlParams.get('division') || '';
+        this.filters.grade = urlParams.get('grade') || '';
+        this.filters.favorites = urlParams.get('favorites') || '';
+    }
+    
+    applyFiltersFromURL() {
+        // Apply URL filter values to form elements after dropdowns are populated
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) searchInput.value = this.filters.search;
+        
+        const stateFilter = document.getElementById('stateFilter');
+        if (stateFilter && this.filters.state) {
+            stateFilter.value = this.filters.state;
+        }
+        
+        const teamFilter = document.getElementById('teamFilter');
+        if (teamFilter && this.filters.team) {
+            teamFilter.value = this.filters.team;
+        }
+        
+        const yearFilter = document.getElementById('yearFilter');
+        if (yearFilter && this.filters.year) {
+            yearFilter.value = this.filters.year;
+        }
+        
+        const weightClassFilter = document.getElementById('weightClassFilter');
+        if (weightClassFilter && this.filters.weightClass) {
+            weightClassFilter.value = this.filters.weightClass;
+        }
+        
+        const divisionFilter = document.getElementById('divisionFilter');
+        if (divisionFilter && this.filters.division) {
+            divisionFilter.value = this.filters.division;
+        }
+        
+        const gradeFilter = document.getElementById('gradeFilter');
+        if (gradeFilter && this.filters.grade) {
+            gradeFilter.value = this.filters.grade;
+        }
+        
+        const favoritesFilter = document.getElementById('favoritesFilter');
+        if (favoritesFilter && this.filters.favorites) {
+            favoritesFilter.value = this.filters.favorites;
+        }
+    }
+    
+    updateURLWithFilters() {
+        const urlParams = new URLSearchParams();
+        
+        // Add non-empty filter values to URL
+        if (this.filters.search) urlParams.set('search', this.filters.search);
+        if (this.filters.state) urlParams.set('state', this.filters.state);
+        if (this.filters.team) urlParams.set('team', this.filters.team);
+        if (this.filters.year) urlParams.set('year', this.filters.year);
+        if (this.filters.weightClass) urlParams.set('weightClass', this.filters.weightClass);
+        if (this.filters.division) urlParams.set('division', this.filters.division);
+        if (this.filters.grade) urlParams.set('grade', this.filters.grade);
+        if (this.filters.favorites) urlParams.set('favorites', this.filters.favorites);
+        
+        // Update URL without page reload
+        const newURL = urlParams.toString() 
+            ? `${window.location.pathname}?${urlParams.toString()}`
+            : window.location.pathname;
+        window.history.pushState({}, '', newURL);
+    }
+    
+    async applyFiltersFromForm() {
+        // Read search and filter values from form
+        const searchInput = document.getElementById('searchInput');
+        const searchQuery = searchInput ? searchInput.value.trim() : '';
+        
+        // Store previous search to detect changes
+        const previousSearch = this.filters.search;
+        
+        // Update filters object
+        this.filters.search = searchQuery;
+        this.filters.state = document.getElementById('stateFilter')?.value || '';
+        this.filters.team = document.getElementById('teamFilter')?.value || '';
+        this.filters.year = document.getElementById('yearFilter')?.value || '';
+        this.filters.weightClass = document.getElementById('weightClassFilter')?.value || '';
+        this.filters.division = document.getElementById('divisionFilter')?.value || '';
+        this.filters.grade = document.getElementById('gradeFilter')?.value || '';
+        this.filters.favorites = document.getElementById('favoritesFilter')?.value || '';
+        
+        // Handle search first (loads athletes from server)
+        if (searchQuery) {
+            // If we have a search query, load search results
+            await this.loadSearchResults(searchQuery);
+        } else {
+            // If search is cleared or empty, always reload all athletes
+            // This ensures we have the full dataset when search is removed
+            if (previousSearch || this.athletes.length === 0) {
+                await this.loadAthletes();
+                this.populateFilters();
+            }
+        }
+        
+        // Update URL with current filters
+        this.updateURLWithFilters();
+        
+        // Apply filters to loaded athletes
+        this.applyFilters();
+    }
+
     async clearFilters() {
         this.filters = {
             search: '',
@@ -284,14 +401,32 @@ class AthleteApp {
         };
         
         // Reset form elements
-        document.getElementById('searchInput').value = '';
-        document.getElementById('stateFilter').value = '';
-        document.getElementById('teamFilter').value = '';
-        document.getElementById('yearFilter').value = '';
-        document.getElementById('weightClassFilter').value = '';
-        document.getElementById('divisionFilter').value = '';
-        document.getElementById('gradeFilter').value = '';
-        document.getElementById('favoritesFilter').value = '';
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) searchInput.value = '';
+        
+        const stateFilter = document.getElementById('stateFilter');
+        if (stateFilter) stateFilter.value = '';
+        
+        const teamFilter = document.getElementById('teamFilter');
+        if (teamFilter) teamFilter.value = '';
+        
+        const yearFilter = document.getElementById('yearFilter');
+        if (yearFilter) yearFilter.value = '';
+        
+        const weightClassFilter = document.getElementById('weightClassFilter');
+        if (weightClassFilter) weightClassFilter.value = '';
+        
+        const divisionFilter = document.getElementById('divisionFilter');
+        if (divisionFilter) divisionFilter.value = '';
+        
+        const gradeFilter = document.getElementById('gradeFilter');
+        if (gradeFilter) gradeFilter.value = '';
+        
+        const favoritesFilter = document.getElementById('favoritesFilter');
+        if (favoritesFilter) favoritesFilter.value = '';
+        
+        // Clear URL parameters
+        window.history.pushState({}, '', window.location.pathname);
         
         // Reload all athletes when clearing search
         await this.loadAthletes();
@@ -301,7 +436,7 @@ class AthleteApp {
 
     applyFilters() {
         this.filteredAthletes = this.athletes.filter(athlete => {
-            // Skip search filter - handled at server level in handleSearch()
+            // Search filter is handled at server level in applyFiltersFromForm()
             // Search results are already loaded into this.athletes
 
             // State filter
@@ -1146,9 +1281,14 @@ class AthleteApp {
 
     updatePagination() {
         const totalPages = Math.ceil(this.filteredAthletes.length / this.itemsPerPage);
-        const pageInfo = document.getElementById('pageInfo');
+        const pageRange = document.getElementById('pageRange');
         const prevBtn = document.getElementById('prevPageBtn');
         const nextBtn = document.getElementById('nextPageBtn');
+
+        if (!prevBtn || !nextBtn) {
+            console.warn('Pagination buttons not found');
+            return;
+        }
 
         if (totalPages <= 1) {
             this.hidePagination();
@@ -1158,10 +1298,9 @@ class AthleteApp {
         const startItem = (this.currentPage - 1) * this.itemsPerPage + 1;
         const endItem = Math.min(this.currentPage * this.itemsPerPage, this.filteredAthletes.length);
         
-        pageInfo.innerHTML = `
-            <div>Page ${this.currentPage} of ${totalPages}</div>
-            <div class="pagination-info">Showing ${startItem}-${endItem} of ${this.filteredAthletes.length} athletes</div>
-        `;
+        if (pageRange) {
+            pageRange.textContent = `Showing ${startItem}-${endItem} of ${this.filteredAthletes.length} athletes`;
+        }
         
         prevBtn.disabled = this.currentPage <= 1;
         nextBtn.disabled = this.currentPage >= totalPages;
@@ -1249,19 +1388,37 @@ class AthleteApp {
     }
 
     showPagination() {
-        document.getElementById('pagination').style.display = 'block';
+        const pagination = document.getElementById('pagination');
+        if (pagination) {
+            pagination.style.display = 'block';
+        }
     }
 
     hidePagination() {
-        document.getElementById('pagination').style.display = 'none';
+        const pagination = document.getElementById('pagination');
+        if (pagination) {
+            pagination.style.display = 'none';
+        }
     }
 
     updateStats() {
-        const totalSeasons = this.athletes.reduce((sum, athlete) => sum + athlete.seasons.length, 0);
+        const totalSeasons = this.athletes.reduce((sum, athlete) => {
+            return sum + (athlete.seasons ? athlete.seasons.length : 0);
+        }, 0);
         
-        document.getElementById('totalAthletes').textContent = this.athletes.length;
-        document.getElementById('totalSeasons').textContent = totalSeasons;
-        document.getElementById('displayedAthletes').textContent = this.filteredAthletes.length;
+        const totalAthletesEl = document.getElementById('totalAthletes');
+        const totalSeasonsEl = document.getElementById('totalSeasons');
+        const displayedAthletesEl = document.getElementById('displayedAthletes');
+        
+        if (totalAthletesEl) {
+            totalAthletesEl.textContent = this.athletes.length || 0;
+        }
+        if (totalSeasonsEl) {
+            totalSeasonsEl.textContent = totalSeasons || 0;
+        }
+        if (displayedAthletesEl) {
+            displayedAthletesEl.textContent = this.filteredAthletes.length || 0;
+        }
     }
 
     updateTableHeaders() {
