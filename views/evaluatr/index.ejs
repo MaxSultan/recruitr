@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluatr - Match Evaluations</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../partials/navbar', { currentPage: 'evaluatr' }) %>
+    
+    <div class="app-container">
+        <main id="main-content">
+            <!-- Header Section -->
+            <div class="evaluatr-header">
+                <h1 class="page-title">
+                    <i class="fas fa-clipboard-check"></i>
+                    Match Evaluations
+                </h1>
+                <a href="/evaluatr/new" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> New Evaluation
+                </a>
+            </div>
+
+            <!-- Filters Section -->
+            <div class="filter-section">
+                <form id="filterForm">
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label for="athleteFilter">Athlete:</label>
+                            <select id="athleteFilter" name="athleteId">
+                                <option value="">All Athletes</option>
+                                <% athletes.forEach(athlete => { %>
+                                <option value="<%= athlete.id %>">
+                                    <%= athlete.firstName %> <%= athlete.lastName %> <% if (athlete.state) { %>(<%= athlete.state %>)<% } %>
+                                </option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="dateFromFilter">Date From:</label>
+                            <input type="date" id="dateFromFilter" name="dateFrom">
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="dateToFilter">Date To:</label>
+                            <input type="date" id="dateToFilter" name="dateTo">
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="minScoreFilter">Min Score:</label>
+                            <input type="number" id="minScoreFilter" name="minScore" min="0" max="100" placeholder="0">
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="maxScoreFilter">Max Score:</label>
+                            <input type="number" id="maxScoreFilter" name="maxScore" min="0" max="100" placeholder="100">
+                        </div>
+                    </div>
+                    
+                    <div class="filter-actions">
+                        <button type="submit" id="applyFiltersBtn" class="btn btn-primary">
+                            <i class="fas fa-filter"></i> Apply Filters
+                        </button>
+                        <button type="button" id="clearFiltersBtn" class="btn btn-secondary">Clear Filters</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Sorting Section -->
+            <div class="sort-section">
+                <div class="sort-controls">
+                    <label for="sortBy">Sort By:</label>
+                    <select id="sortBy">
+                        <option value="date">Date</option>
+                        <option value="athleteId">Athlete Name</option>
+                        <option value="opponentName">Opponent Name</option>
+                        <option value="createdAt">Created Date</option>
+                    </select>
+                    
+                    <label for="sortOrder">Order:</label>
+                    <select id="sortOrder">
+                        <option value="DESC">Descending</option>
+                        <option value="ASC">Ascending</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-state">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Loading evaluations...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="errorState" class="error-state" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p>Failed to load evaluations. Please try again.</p>
+                <button id="retryBtn" class="btn btn-primary">Retry</button>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <i id="emptyStateIcon" class="fas fa-clipboard-list"></i>
+                <h3 id="emptyStateTitle">No Match Evaluations</h3>
+                <p id="emptyStateMessage">You haven't created any match evaluations yet. Get started by creating your first evaluation!</p>
+                <div id="emptyStateActions">
+                    <a href="/evaluatr/new" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Create First Evaluation
+                    </a>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <div class="table-container">
+                    <table id="evaluationsTable" class="evaluations-table">
+                        <thead>
+                            <tr>
+                                <th data-sort="date">Date</th>
+                                <th data-sort="athleteId">Athlete</th>
+                                <th data-sort="opponentName">Opponent</th>
+                                <th data-sort="totalScore">Total Score</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="evaluationsTableBody">
+                            <!-- Table rows will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <button id="prevPageBtn" class="btn btn-small" disabled>
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </button>
+                    <span id="pageInfo" class="page-info">Page 1 of 1</span>
+                    <button id="nextPageBtn" class="btn btn-small" disabled>
+                        Next <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/evaluatr.js"></script>
+</body>
+</html>
+

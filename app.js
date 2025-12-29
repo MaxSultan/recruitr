@@ -9,6 +9,7 @@ const errorHandler = require('./middleware/errorHandler');
 
 // Import routes
 const routes = require('./routes');
+const matchEvaluationRoutes = require('./routes/matchEvaluations');
 
 // Import database sync
 const { syncDatabase } = require('./models');
@@ -32,9 +33,17 @@ app.set('views', path.join(__dirname, 'views'));
 // Routes
 app.use('/api', routes);
 
-// Serve the main UI
+// Home route
+app.get('/home', (req, res) => {
+  res.render('home', { currentPage: 'home' });
+});
+
+// Match evaluations routes (view routes)
+app.use('/evaluatr', matchEvaluationRoutes);
+
+// Serve the main UI (Discovr page)
 app.get('/', (req, res) => {
-  res.render('index');
+  res.render('index', { currentPage: 'discovr' });
 });
 
 // 404 handler

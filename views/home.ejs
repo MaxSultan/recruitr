@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruitr - Home</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <%- include('partials/navbar', { currentPage: 'home' }) %>
+    
+    <div class="app-container">
+        <main id="main-content">
+            <!-- Welcome Section -->
+            <section class="welcome-section">
+                <div class="welcome-content">
+                    <h1 class="welcome-title">
+                        <i class="fas fa-trophy"></i>
+                        Welcome to Recruitr
+                    </h1>
+                    <p class="welcome-subtitle">Your comprehensive wrestling recruitment management system</p>
+                </div>
+            </section>
+
+            <!-- Features Section -->
+            <section class="features-section">
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h3 class="feature-title">Discovr</h3>
+                        <p class="feature-description">
+                            Discover and explore wrestling athletes. Search, filter, and analyze performance data 
+                            from tournaments and seasons.
+                        </p>
+                        <a href="/" class="btn btn-primary">
+                            Explore Athletes <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-clipboard-check"></i>
+                        </div>
+                        <h3 class="feature-title">Evaluatr</h3>
+                        <p class="feature-description">
+                            Evaluate athletes using the JUCO Wrestling Recruiting Rubric. Track physical traits, 
+                            technical skills, coachability, and more.
+                        </p>
+                        <a href="/evaluatr" class="btn btn-primary">
+                            Start Evaluating <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Stats Section -->
+            <section class="stats-preview-section">
+                <h2 class="section-title">Quick Overview</h2>
+                <div class="stats-preview-grid">
+                    <div class="stat-preview-card">
+                        <i class="fas fa-users"></i>
+                        <div class="stat-preview-info">
+                            <div class="stat-preview-number" id="totalAthletesPreview">-</div>
+                            <div class="stat-preview-label">Total Athletes</div>
+                        </div>
+                    </div>
+                    <div class="stat-preview-card">
+                        <i class="fas fa-trophy"></i>
+                        <div class="stat-preview-info">
+                            <div class="stat-preview-number" id="totalSeasonsPreview">-</div>
+                            <div class="stat-preview-label">Total Seasons</div>
+                        </div>
+                    </div>
+                    <div class="stat-preview-card">
+                        <i class="fas fa-clipboard-list"></i>
+                        <div class="stat-preview-info">
+                            <div class="stat-preview-number" id="totalEvaluationsPreview">-</div>
+                            <div class="stat-preview-label">Total Evaluations</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Load quick stats
+        async function loadQuickStats() {
+            try {
+                // Load athletes count
+                const athletesRes = await fetch('/api/athletes/search?q=');
+                if (athletesRes.ok) {
+                    const athletesData = await athletesRes.json();
+                    document.getElementById('totalAthletesPreview').textContent = athletesData.count || 0;
+                }
+                
+                // Load evaluations count (will be available after evaluatr is built)
+                const evaluationsRes = await fetch('/api/match-evaluations?limit=1');
+                if (evaluationsRes.ok) {
+                    const evaluationsData = await evaluationsRes.json();
+                    document.getElementById('totalEvaluationsPreview').textContent = evaluationsData.total || 0;
+                } else {
+                    document.getElementById('totalEvaluationsPreview').textContent = '0';
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Load stats on page load
+        document.addEventListener('DOMContentLoaded', loadQuickStats);
+    </script>
+</body>
+</html>
+

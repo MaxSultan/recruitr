@@ -1,0 +1,74 @@
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="navbar-container">
+        <div class="navbar-brand">
+            <a href="/home" class="navbar-logo" aria-label="Recruitr Home">
+                <i class="fas fa-trophy"></i>
+                <span>Recruitr</span>
+            </a>
+            <button class="navbar-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navbar-menu">
+                <span class="navbar-toggle-icon"></span>
+                <span class="navbar-toggle-icon"></span>
+                <span class="navbar-toggle-icon"></span>
+            </button>
+        </div>
+        <div class="navbar-menu" id="navbar-menu">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a href="/home" class="nav-link" aria-current="<%= currentPage === 'home' ? 'page' : 'false' %>">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/" class="nav-link" aria-current="<%= currentPage === 'discovr' ? 'page' : 'false' %>">
+                        <i class="fas fa-search"></i>
+                        <span>Discovr</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/evaluatr" class="nav-link" aria-current="<%= currentPage === 'evaluatr' ? 'page' : 'false' %>">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Evaluatr</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<script>
+    // Mobile menu toggle
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggle = document.querySelector('.navbar-toggle');
+        const menu = document.getElementById('navbar-menu');
+        
+        if (toggle && menu) {
+            toggle.addEventListener('click', function() {
+                const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+                toggle.setAttribute('aria-expanded', !isExpanded);
+                menu.classList.toggle('active');
+                toggle.classList.toggle('active');
+            });
+            
+            // Close menu when clicking outside
+            document.addEventListener('click', function(event) {
+                if (!toggle.contains(event.target) && !menu.contains(event.target)) {
+                    toggle.setAttribute('aria-expanded', 'false');
+                    menu.classList.remove('active');
+                    toggle.classList.remove('active');
+                }
+            });
+            
+            // Close menu on escape key
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape' && menu.classList.contains('active')) {
+                    toggle.setAttribute('aria-expanded', 'false');
+                    menu.classList.remove('active');
+                    toggle.classList.remove('active');
+                    toggle.focus();
+                }
+            });
+        }
+    });
+</script>
+

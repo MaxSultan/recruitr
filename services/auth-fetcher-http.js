@@ -10,7 +10,7 @@ class AuthFetcherHTTP {
     try {
       console.log('Fetching authentication via HTTP...');
       
-      const url = `https://www.trackwrestling.com/predefinedtournaments/VerifyPassword.jsp?tournamentId=${this.tournamentId}`;
+      const url = `https://www.trackwrestling.com/tw/predefinedtournaments/VerifyPassword.jsp?tournamentId=${this.tournamentId}`;
       console.log('Requesting URL:', url);
       
       const response = await axios.get(url, {
