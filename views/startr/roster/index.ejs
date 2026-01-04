@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roster Management - Startr</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../../partials/navbar', { currentPage: 'startr' }) %>
+    
+    <div class="app-container">
+        <main id="main-content">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-users"></i>
+                    Roster Management
+                </h1>
+                <a href="/startr/roster/new" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add to Roster
+                </a>
+            </div>
+
+            <div id="rosterList" class="roster-list">
+                <!-- Populated by JavaScript -->
+            </div>
+
+            <div id="loadingState" class="loading-state">
+                <div class="spinner"></div>
+                <p>Loading roster...</p>
+            </div>
+
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <i class="fas fa-users"></i>
+                <h3>No Athletes on Roster</h3>
+                <p>Add athletes to your roster to start tracking weekly evaluations.</p>
+                <a href="/startr/roster/new" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add First Athlete
+                </a>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/roster.js"></script>
+</body>
+</html>
+

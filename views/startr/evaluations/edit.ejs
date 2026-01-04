@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Weekly Evaluation - Startr</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../../partials/navbar', { currentPage: 'startr' }) %>
+    
+    <div class="app-container">
+        <main id="main-content">
+            <div class="form-page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-edit"></i>
+                    Edit Weekly Evaluation
+                </h1>
+                <a href="/startr" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Scoreboard
+                </a>
+            </div>
+
+            <form id="evaluationForm" class="evaluation-form" method="POST" action="/startr/evaluations">
+                <input type="hidden" name="_method" value="PUT">
+                <input type="hidden" name="id" value="<%= evaluation.id %>">
+                <!-- Basic Information -->
+                <section class="form-section">
+                    <h2 class="section-title">Basic Information</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Athlete</label>
+                            <div class="view-value">
+                                <%= evaluation.rosteredAthlete.firstName %> <%= evaluation.rosteredAthlete.lastName %>
+                                <% if (evaluation.rosteredAthlete.weightClass) { %>
+                                    (<%= evaluation.rosteredAthlete.weightClass %>)
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="weekStartDate">Week Start Date (Monday) <span class="required">*</span></label>
+                            <input type="date" id="weekStartDate" name="weekStartDate" required value="<%= evaluation.weekStartDate %>">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 1: Daily Standards -->
+                <section class="form-section">
+                    <h2 class="section-title">Section 1: Daily Standards (Team-Wide) <span class="section-points">(Max +5 per practice)</span></h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="practicesCount">Number of Practices</label>
+                            <input type="number" id="practicesCount" name="practicesCount" min="0" value="<%= evaluation.practicesCount || 0 %>" class="score-input">
+                        </div>
+                    </div>
+                    <p class="form-help">Enter total points for each category (calculated from practices)</p>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="practiceAttendanceScore">Practice Attendance Score</label>
+                            <input type="number" id="practiceAttendanceScore" name="practiceAttendanceScore" value="<%= evaluation.practiceAttendanceScore || 0 %>" class="score-input">
+                            <small class="form-help">+1 on time, -2 late/missing</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="effortScore">Effort Score</label>
+                            <input type="number" id="effortScore" name="effortScore" value="<%= evaluation.effortScore || 0 %>" class="score-input">
+                            <small class="form-help">+1 full pace, -1 not</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="conditioningFinishScore">Conditioning Finish Score</label>
+                            <input type="number" id="conditioningFinishScore" name="conditioningFinishScore" value="<%= evaluation.conditioningFinishScore || 0 %>" class="score-input">
+                            <small class="form-help">+1 completes, -1 doesn't</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="focusScore">Focus Score</label>
+                            <input type="number" id="focusScore" name="focusScore" value="<%= evaluation.focusScore || 0 %>" class="score-input">
+                            <small class="form-help">+1 no loafing, -1 loafing/talking</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="weightDisciplineScore">Weight Discipline Score</label>
+                            <input type="number" id="weightDisciplineScore" name="weightDisciplineScore" value="<%= evaluation.weightDisciplineScore || 0 %>" class="score-input">
+                            <small class="form-help">+1 on plan, -2 off plan</small>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 2: Match Margins -->
+                <section class="form-section">
+                    <h2 class="section-title">Section 2: Match Margins (Per Match) <span class="section-points">(Max +10 per match)</span></h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="matchesCount">Number of Matches</label>
+                            <input type="number" id="matchesCount" name="matchesCount" min="0" value="<%= evaluation.matchesCount || 0 %>" class="score-input">
+                        </div>
+                    </div>
+                    <p class="form-help">Enter count for each achievement (points calculated automatically: +2 each for first 4, +1 each for last 2)</p>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstTakedownCount">First Takedown Count</label>
+                            <input type="number" id="firstTakedownCount" name="firstTakedownCount" min="0" value="<%= evaluation.firstTakedownCount || 0 %>" class="score-input">
+                            <small class="form-help">+2 each</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="noFreePointsCount">No Free Points Count</label>
+                            <input type="number" id="noFreePointsCount" name="noFreePointsCount" min="0" value="<%= evaluation.noFreePointsCount || 0 %>" class="score-input">
+                            <small class="form-help">+2 each</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="escapeUnder10Count">Escape Under :10 Count</label>
+                            <input type="number" id="escapeUnder10Count" name="escapeUnder10Count" min="0" value="<%= evaluation.escapeUnder10Count || 0 %>" class="score-input">
+                            <small class="form-help">+2 each</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="rideOver30Count">Ride > :30 Count</label>
+                            <input type="number" id="rideOver30Count" name="rideOver30Count" min="0" value="<%= evaluation.rideOver30Count || 0 %>" class="score-input">
+                            <small class="form-help">+2 each</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="boundaryControlCount">Boundary Control Count</label>
+                            <input type="number" id="boundaryControlCount" name="boundaryControlCount" min="0" value="<%= evaluation.boundaryControlCount || 0 %>" class="score-input">
+                            <small class="form-help">+1 each</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="penaltyFreeCount">Penalty-Free Count</label>
+                            <input type="number" id="penaltyFreeCount" name="penaltyFreeCount" min="0" value="<%= evaluation.penaltyFreeCount || 0 %>" class="score-input">
+                            <small class="form-help">+1 each</small>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 3: Negatives -->
+                <section class="form-section">
+                    <h2 class="section-title">Section 3: Negatives (These Hurt the Program)</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="missedWeightCount">Missed Weight Count</label>
+                            <input type="number" id="missedWeightCount" name="missedWeightCount" min="0" value="<%= evaluation.missedWeightCount || 0 %>" class="score-input">
+                            <small class="form-help">-5 each</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="teamRuleViolationCount">Team Rule Violation Count</label>
+                            <input type="number" id="teamRuleViolationCount" name="teamRuleViolationCount" min="0" value="<%= evaluation.teamRuleViolationCount || 0 %>" class="score-input">
+                            <small class="form-help">-3 each</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="backingToEdgeCount">Backing to Edge Count</label>
+                            <input type="number" id="backingToEdgeCount" name="backingToEdgeCount" min="0" value="<%= evaluation.backingToEdgeCount || 0 %>" class="score-input">
+                            <small class="form-help">-2 each</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="lazyShotFromSpaceCount">Lazy Shot from Space Count</label>
+                            <input type="number" id="lazyShotFromSpaceCount" name="lazyShotFromSpaceCount" min="0" value="<%= evaluation.lazyShotFromSpaceCount || 0 %>" class="score-input">
+                            <small class="form-help">-2 each</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="unforcedStallCallCount">Unforced Stall Call Count</label>
+                            <input type="number" id="unforcedStallCallCount" name="unforcedStallCallCount" min="0" value="<%= evaluation.unforcedStallCallCount || 0 %>" class="score-input">
+                            <small class="form-help">-2 each</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="quittingPositionCount">Quitting Position Count</label>
+                            <input type="number" id="quittingPositionCount" name="quittingPositionCount" min="0" value="<%= evaluation.quittingPositionCount || 0 %>" class="score-input">
+                            <small class="form-help">-3 each</small>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 4: Weekly Grind Points -->
+                <section class="form-section">
+                    <h2 class="section-title">Section 4: Weekly Grind Points (Earned)</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="winsWrestleOffCount">Wins Wrestle-Off Count</label>
+                            <input type="number" id="winsWrestleOffCount" name="winsWrestleOffCount" min="0" value="<%= evaluation.winsWrestleOffCount || 0 %>" class="score-input">
+                            <small class="form-help">+3 each</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="bonusPointWinCount">Bonus Point Win Count</label>
+                            <input type="number" id="bonusPointWinCount" name="bonusPointWinCount" min="0" value="<%= evaluation.bonusPointWinCount || 0 %>" class="score-input">
+                            <small class="form-help">+2 each</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="lateMatchComebackCount">Late-Match Comeback Count</label>
+                            <input type="number" id="lateMatchComebackCount" name="lateMatchComebackCount" min="0" value="<%= evaluation.lateMatchComebackCount || 0 %>" class="score-input">
+                            <small class="form-help">+3 each</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="teamFirstBehaviorCount">Team-First Behavior Count</label>
+                            <input type="number" id="teamFirstBehaviorCount" name="teamFirstBehaviorCount" min="0" value="<%= evaluation.teamFirstBehaviorCount || 0 %>" class="score-input">
+                            <small class="form-help">+1 each</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="filmCorrectionAppliedCount">Film Correction Applied Count</label>
+                            <input type="number" id="filmCorrectionAppliedCount" name="filmCorrectionAppliedCount" min="0" value="<%= evaluation.filmCorrectionAppliedCount || 0 %>" class="score-input">
+                            <small class="form-help">+2 each</small>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Notes -->
+                <section class="form-section">
+                    <h2 class="section-title">Additional Information</h2>
+                    <div class="form-group full-width">
+                        <label for="notes">Notes</label>
+                        <textarea id="notes" name="notes" rows="4" placeholder="Enter evaluation notes..."><%= evaluation.notes || '' %></textarea>
+                    </div>
+                </section>
+
+                <!-- Total Score Display -->
+                <div class="total-score-display">
+                    <div class="total-score-content">
+                        <h3>Total Score</h3>
+                        <div class="total-score-value" id="totalScore"><%= evaluation.totalScore || 0 %></div>
+                        <div class="total-score-recommendation" id="recommendation"></div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <a href="/startr" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Update Evaluation
+                    </button>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script src="/js/weekly-evaluation-form.js"></script>
+</body>
+</html>
+

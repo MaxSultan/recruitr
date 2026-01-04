@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scoreboard - Startr</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../partials/navbar', { currentPage: 'startr' }) %>
+    
+    <div class="app-container">
+        <main id="main-content">
+            <div class="scoreboard-header">
+                <div class="header-content">
+                    <h1 class="page-title">
+                        <i class="fas fa-trophy"></i>
+                        JUCO WRESTLING — ACCOUNTABILITY SCOREBOARD
+                    </h1>
+                    <p class="scoreboard-subtitle">RULE #1: Effort, discipline, and execution are tracked — not opinions. No arguing. The board decides.</p>
+                </div>
+                <div class="header-actions">
+                    <a href="/startr/evaluations/new" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> New Evaluation
+                    </a>
+                    <a href="/startr/roster" class="btn btn-secondary">
+                        <i class="fas fa-users"></i> Manage Roster
+                    </a>
+                </div>
+            </div>
+
+            <!-- Week Selector -->
+            <div class="week-selector-section">
+                <label for="weekStartDate">Select Week:</label>
+                <input type="date" id="weekStartDate" value="<%= weekStartDate %>">
+                <button id="loadWeekBtn" class="btn btn-primary">Load Week</button>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-state" style="display: none;">
+                <div class="spinner"></div>
+                <p>Loading scoreboard...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="errorState" class="error-state" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>Error Loading Scoreboard</h3>
+                <p id="errorMessage">Failed to load evaluations. Please try again.</p>
+                <button id="retryBtn" class="btn btn-primary">Retry</button>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <i class="fas fa-clipboard-list"></i>
+                <h3>No Evaluations for This Week</h3>
+                <p>No weekly evaluations have been created for the selected week.</p>
+                <a href="/startr/evaluations/new" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create First Evaluation
+                </a>
+            </div>
+
+            <!-- Scoreboard Display -->
+            <div id="scoreboardSection" class="scoreboard-section" style="display: none;">
+                <div class="scoreboard-rules">
+                    <h2>HOW TO USE IT</h2>
+                    <ul>
+                        <li>Updated weekly</li>
+                        <li>Posted publicly</li>
+                        <li>Reviewed every Monday</li>
+                        <li>No long speeches</li>
+                        <li>No retroactive changes</li>
+                    </ul>
+                </div>
+
+                <div class="scoreboard-table-container">
+                    <table id="scoreboardTable" class="scoreboard-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Weight</th>
+                                <th>Name</th>
+                                <th>Total Score</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scoreboardBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Consequences Section -->
+                <div class="consequences-section">
+                    <h2>CONSEQUENCES (THIS MAKES IT REAL)</h2>
+                    <div class="consequences-grid">
+                        <div class="consequence-item">
+                            <div class="consequence-score">40+</div>
+                            <div class="consequence-result">Starter / Captain consideration</div>
+                        </div>
+                        <div class="consequence-item">
+                            <div class="consequence-score">30–39</div>
+                            <div class="consequence-result">Starter</div>
+                        </div>
+                        <div class="consequence-item">
+                            <div class="consequence-score">20–29</div>
+                            <div class="consequence-result">Lineup bubble</div>
+                        </div>
+                        <div class="consequence-item">
+                            <div class="consequence-score">10–19</div>
+                            <div class="consequence-result">Scout / extra conditioning</div>
+                        </div>
+                        <div class="consequence-item">
+                            <div class="consequence-score">&lt;10</div>
+                            <div class="consequence-result">Not competing</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/startr.js"></script>
+</body>
+</html>
+

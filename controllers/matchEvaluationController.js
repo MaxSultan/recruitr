@@ -3,6 +3,123 @@ const { Op } = require('sequelize');
 
 class MatchEvaluationController {
   /**
+   * Render the evaluations index page
+   */
+  async renderIndex(req, res) {
+    try {
+      const athletes = await Athlete.findAll({
+        order: [['lastName', 'ASC'], ['firstName', 'ASC']],
+        attributes: ['id', 'firstName', 'lastName', 'state'],
+      });
+
+      res.render('evaluatr/index', {
+        currentPage: 'evaluatr',
+        athletes: athletes,
+      });
+    } catch (error) {
+      console.error('Error rendering evaluatr index:', error);
+      res.status(500).render('error', { error: 'Failed to load evaluations page' });
+    }
+  }
+
+  /**
+   * Render the new evaluation form
+   */
+  async renderNew(req, res) {
+    try {
+      const athletes = await Athlete.findAll({
+        order: [['lastName', 'ASC'], ['firstName', 'ASC']],
+        attributes: ['id', 'firstName', 'lastName', 'state'],
+      });
+
+      res.render('evaluatr/new', {
+        currentPage: 'evaluatr',
+        athletes: athletes,
+      });
+    } catch (error) {
+      console.error('Error rendering new evaluation form:', error);
+      res.status(500).render('error', { error: 'Failed to load new evaluation form' });
+    }
+  }
+
+  /**
+   * Render the edit evaluation form
+   */
+  async renderEdit(req, res) {
+    try {
+      const { id } = req.params;
+      
+      if (!id || isNaN(parseInt(id))) {
+        return res.status(400).render('error', { error: 'Invalid evaluation ID' });
+      }
+      
+      const evaluation = await MatchEvaluation.findByPk(parseInt(id), {
+        include: [{
+          model: Athlete,
+          as: 'athlete',
+          attributes: ['id', 'firstName', 'lastName', 'state'],
+        }],
+      });
+
+      if (!evaluation) {
+        return res.status(404).render('error', { error: 'Evaluation not found' });
+      }
+
+      const athletes = await Athlete.findAll({
+        order: [['lastName', 'ASC'], ['firstName', 'ASC']],
+        attributes: ['id', 'firstName', 'lastName', 'state'],
+      });
+
+      const evalData = evaluation.toJSON();
+      evalData.totalScore = this.calculateTotalScore(evaluation);
+
+      res.render('evaluatr/edit', {
+        currentPage: 'evaluatr',
+        evaluation: evalData,
+        athletes: athletes,
+      });
+    } catch (error) {
+      console.error('Error rendering edit evaluation form:', error);
+      res.status(500).render('error', { error: 'Failed to load edit evaluation form' });
+    }
+  }
+
+  /**
+   * Render the show evaluation page
+   */
+  async renderShow(req, res) {
+    try {
+      const { id } = req.params;
+      
+      if (!id || isNaN(parseInt(id))) {
+        return res.status(400).render('error', { error: 'Invalid evaluation ID' });
+      }
+      
+      const evaluation = await MatchEvaluation.findByPk(parseInt(id), {
+        include: [{
+          model: Athlete,
+          as: 'athlete',
+          attributes: ['id', 'firstName', 'lastName', 'state'],
+        }],
+      });
+
+      if (!evaluation) {
+        return res.status(404).render('error', { error: 'Evaluation not found' });
+      }
+
+      const evalData = evaluation.toJSON();
+      evalData.totalScore = this.calculateTotalScore(evaluation);
+
+      res.render('evaluatr/show', {
+        currentPage: 'evaluatr',
+        evaluation: evalData,
+      });
+    } catch (error) {
+      console.error('Error rendering evaluation show page:', error);
+      res.status(500).render('error', { error: 'Failed to load evaluation' });
+    }
+  }
+  /**
    * Get all match evaluations with pagination, sorting, and filtering
    */
   async index(req, res) {

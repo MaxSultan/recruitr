@@ -10,6 +10,7 @@ const errorHandler = require('./middleware/errorHandler');
 // Import routes
 const routes = require('./routes');
 const matchEvaluationRoutes = require('./routes/matchEvaluations');
+const startrRoutes = require('./routes/startr');
 
 // Import database sync
 const { syncDatabase } = require('./models');
@@ -40,6 +41,9 @@ app.get('/home', (req, res) => {
 
 // Match evaluations routes (view routes)
 app.use('/evaluatr', matchEvaluationRoutes);
+
+// Startr routes (rostered athletes and weekly evaluations)
+app.use('/startr', startrRoutes);
 
 // Serve the main UI (Discovr page)
 app.get('/', (req, res) => {
