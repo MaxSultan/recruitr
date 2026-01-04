@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Roster - Startr</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../../partials/navbar', { currentPage: 'startr' }) %>
+    
+    <div class="app-container">
+        <main id="main-content">
+            <div class="form-page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-user"></i>
+                    Roster Details
+                </h1>
+                <div class="page-actions">
+                    <a href="/startr/roster/<%= rosteredAthlete.id %>/edit" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <a href="/startr/roster" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Roster
+                    </a>
+                </div>
+            </div>
+
+            <div class="evaluation-view">
+                <section class="view-section">
+                    <h2 class="section-title">Athlete Information</h2>
+                    <div class="view-row">
+                        <div class="view-group">
+                            <label>Name:</label>
+                            <div class="view-value">
+                                <%= rosteredAthlete.firstName %> <%= rosteredAthlete.lastName %>
+                                <% if (rosteredAthlete.athlete && rosteredAthlete.athlete.state) { %>
+                                    (<%= rosteredAthlete.athlete.state %>)
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="view-group">
+                            <label>Weight Class:</label>
+                            <div class="view-value"><%= rosteredAthlete.weightClass || '—' %></div>
+                        </div>
+                        <div class="view-group">
+                            <label>Status:</label>
+                            <div class="view-value">
+                                <span class="status-badge status-<%= rosteredAthlete.rosterStatus %>">
+                                    <%= rosteredAthlete.rosterStatus %>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="view-group">
+                            <label>Start Date:</label>
+                            <div class="view-value">
+                                <%= rosteredAthlete.startDate ? new Date(rosteredAthlete.startDate).toLocaleDateString() : '—' %>
+                            </div>
+                        </div>
+                    </div>
+                    <% if (rosteredAthlete.notes) { %>
+                    <div class="view-row">
+                        <div class="view-group full-width">
+                            <label>Notes:</label>
+                            <div class="view-value notes-value"><%= rosteredAthlete.notes %></div>
+                        </div>
+                    </div>
+                    <% } %>
+                </section>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+

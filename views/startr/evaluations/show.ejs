@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Weekly Evaluation - Startr</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <%- include('../../partials/navbar', { currentPage: 'startr' }) %>
+    
+    <div class="app-container">
+        <main id="main-content">
+            <div class="form-page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-eye"></i>
+                    Weekly Evaluation Details
+                </h1>
+                <div class="page-actions">
+                    <a href="/startr/evaluations/<%= evaluation.id %>/edit" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <a href="/startr" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Scoreboard
+                    </a>
+                </div>
+            </div>
+
+            <div class="evaluation-view">
+                <!-- Basic Information -->
+                <section class="view-section">
+                    <h2 class="section-title">Basic Information</h2>
+                    <div class="view-row">
+                        <div class="view-group">
+                            <label>Athlete:</label>
+                            <div class="view-value">
+                                <%= evaluation.rosteredAthlete.firstName %> <%= evaluation.rosteredAthlete.lastName %>
+                                <% if (evaluation.rosteredAthlete.weightClass) { %>
+                                    (<%= evaluation.rosteredAthlete.weightClass %>)
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="view-group">
+                            <label>Week Start Date:</label>
+                            <div class="view-value"><%= new Date(evaluation.weekStartDate).toLocaleDateString() %></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 1: Daily Standards -->
+                <section class="view-section">
+                    <h2 class="section-title">Section 1: Daily Standards (Team-Wide)</h2>
+                    <div class="view-row">
+                        <div class="view-group">
+                            <label>Practices:</label>
+                            <div class="view-value"><%= evaluation.practicesCount || 0 %></div>
+                        </div>
+                        <div class="view-group">
+                            <label>Attendance Score:</label>
+                            <div class="view-value score-value"><%= evaluation.practiceAttendanceScore || 0 %></div>
+                        </div>
+                        <div class="view-group">
+                            <label>Effort Score:</label>
+                            <div class="view-value score-value"><%= evaluation.effortScore || 0 %></div>
+                        </div>
+                        <div class="view-group">
+                            <label>Conditioning Score:</label>
+                            <div class="view-value score-value"><%= evaluation.conditioningFinishScore || 0 %></div>
+                        </div>
+                        <div class="view-group">
+                            <label>Focus Score:</label>
+                            <div class="view-value score-value"><%= evaluation.focusScore || 0 %></div>
+                        </div>
+                        <div class="view-group">
+                            <label>Weight Discipline:</label>
+                            <div class="view-value score-value"><%= evaluation.weightDisciplineScore || 0 %></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 2: Match Margins -->
+                <section class="view-section">
+                    <h2 class="section-title">Section 2: Match Margins (Per Match)</h2>
+                    <div class="view-row">
+                        <div class="view-group">
+                            <label>Matches:</label>
+                            <div class="view-value"><%= evaluation.matchesCount || 0 %></div>
+                        </div>
+                        <div class="view-group">
+                            <label>First Takedown:</label>
+                            <div class="view-value"><%= evaluation.firstTakedownCount || 0 %> (+<%= (evaluation.firstTakedownCount || 0) * 2 %>)</div>
+                        </div>
+                        <div class="view-group">
+                            <label>No Free Points:</label>
+                            <div class="view-value"><%= evaluation.noFreePointsCount || 0 %> (+<%= (evaluation.noFreePointsCount || 0) * 2 %>)</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Escape Under :10:</label>
+                            <div class="view-value"><%= evaluation.escapeUnder10Count || 0 %> (+<%= (evaluation.escapeUnder10Count || 0) * 2 %>)</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Ride > :30:</label>
+                            <div class="view-value"><%= evaluation.rideOver30Count || 0 %> (+<%= (evaluation.rideOver30Count || 0) * 2 %>)</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Boundary Control:</label>
+                            <div class="view-value"><%= evaluation.boundaryControlCount || 0 %> (+<%= (evaluation.boundaryControlCount || 0) * 1 %>)</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Penalty-Free:</label>
+                            <div class="view-value"><%= evaluation.penaltyFreeCount || 0 %> (+<%= (evaluation.penaltyFreeCount || 0) * 1 %>)</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 3: Negatives -->
+                <section class="view-section">
+                    <h2 class="section-title">Section 3: Negatives</h2>
+                    <div class="view-row">
+                        <div class="view-group">
+                            <label>Missed Weight:</label>
+                            <div class="view-value score-negative"><%= evaluation.missedWeightCount || 0 %> (<%= (evaluation.missedWeightCount || 0) * -5 %>)</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Team Rule Violation:</label>
+                            <div class="view-value score-negative"><%= evaluation.teamRuleViolationCount || 0 %> (<%= (evaluation.teamRuleViolationCount || 0) * -3 %>)</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Backing to Edge:</label>
+                            <div class="view-value score-negative"><%= evaluation.backingToEdgeCount || 0 %> (<%= (evaluation.backingToEdgeCount || 0) * -2 %>)</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Lazy Shot from Space:</label>
+                            <div class="view-value score-negative"><%= evaluation.lazyShotFromSpaceCount || 0 %> (<%= (evaluation.lazyShotFromSpaceCount || 0) * -2 %>)</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Unforced Stall Call:</label>
+                            <div class="view-value score-negative"><%= evaluation.unforcedStallCallCount || 0 %> (<%= (evaluation.unforcedStallCallCount || 0) * -2 %>)</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Quitting Position:</label>
+                            <div class="view-value score-negative"><%= evaluation.quittingPositionCount || 0 %> (<%= (evaluation.quittingPositionCount || 0) * -3 %>)</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 4: Weekly Grind Points -->
+                <section class="view-section">
+                    <h2 class="section-title">Section 4: Weekly Grind Points</h2>
+                    <div class="view-row">
+                        <div class="view-group">
+                            <label>Wins Wrestle-Off:</label>
+                            <div class="view-value"><%= evaluation.winsWrestleOffCount || 0 %> (+<%= (evaluation.winsWrestleOffCount || 0) * 3 %>)</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Bonus Point Win:</label>
+                            <div class="view-value"><%= evaluation.bonusPointWinCount || 0 %> (+<%= (evaluation.bonusPointWinCount || 0) * 2 %>)</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Late-Match Comeback:</label>
+                            <div class="view-value"><%= evaluation.lateMatchComebackCount || 0 %> (+<%= (evaluation.lateMatchComebackCount || 0) * 3 %>)</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Team-First Behavior:</label>
+                            <div class="view-value"><%= evaluation.teamFirstBehaviorCount || 0 %> (+<%= (evaluation.teamFirstBehaviorCount || 0) * 1 %>)</div>
+                        </div>
+                        <div class="view-group">
+                            <label>Film Correction Applied:</label>
+                            <div class="view-value"><%= evaluation.filmCorrectionAppliedCount || 0 %> (+<%= (evaluation.filmCorrectionAppliedCount || 0) * 2 %>)</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Notes -->
+                <% if (evaluation.notes) { %>
+                <section class="view-section">
+                    <h2 class="section-title">Notes</h2>
+                    <div class="view-row">
+                        <div class="view-group full-width">
+                            <div class="view-value notes-value"><%= evaluation.notes %></div>
+                        </div>
+                    </div>
+                </section>
+                <% } %>
+
+                <!-- Total Score Display -->
+                <div class="total-score-display">
+                    <div class="total-score-content">
+                        <h3>Total Score</h3>
+                        <div class="total-score-value"><%= evaluation.totalScore || 0 %></div>
+                        <div class="total-score-recommendation">
+                            <% 
+                            const score = evaluation.totalScore || 0;
+                            let recommendation = '';
+                            if (score >= 40) {
+                                recommendation = 'Starter / Captain consideration';
+                            } else if (score >= 30) {
+                                recommendation = 'Starter';
+                            } else if (score >= 20) {
+                                recommendation = 'Lineup bubble';
+                            } else if (score >= 10) {
+                                recommendation = 'Scout / extra conditioning';
+                            } else {
+                                recommendation = 'Not competing';
+                            }
+                            %>
+                            <%= recommendation %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
+
